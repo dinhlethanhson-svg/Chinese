@@ -1,0 +1,226 @@
+```html
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>游戏：中文发音训练</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#ff9a9e,#fad0c4);
+    text-align:center;
+    margin:0;
+    padding:30px;
+}
+
+h1{
+    color:white;
+    font-size:40px;
+}
+
+#gameBox{
+    background:white;
+    width:700px;
+    margin:auto;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 0 20px rgba(0,0,0,0.2);
+}
+
+#word{
+    font-size:60px;
+    color:#d63031;
+    margin:20px;
+    font-weight:bold;
+}
+
+#pinyin{
+    font-size:30px;
+    color:#0984e3;
+    margin-bottom:20px;
+}
+
+button{
+    font-size:22px;
+    padding:12px 25px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    margin:10px;
+}
+
+#startBtn{
+    background:#00b894;
+    color:white;
+}
+
+#nextBtn{
+    background:#6c5ce7;
+    color:white;
+}
+
+#result{
+    font-size:28px;
+    margin-top:20px;
+    min-height:40px;
+}
+
+#score{
+    font-size:30px;
+    color:#2d3436;
+    margin-top:20px;
+}
+
+.correct{
+    color:green;
+    font-weight:bold;
+}
+
+.wrong{
+    color:red;
+    font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎤 中文发音训练游戏</h1>
+
+<div id="gameBox">
+
+<div id="word"></div>
+<div id="pinyin"></div>
+
+<button id="startBtn">🎤 开始说话</button>
+<button id="nextBtn">➡ 下一题</button>
+
+<div id="result"></div>
+
+<div id="score">
+得分：<span id="points">0</span>
+</div>
+
+</div>
+
+<script>
+
+const words = [
+{hanzi:"你好", pinyin:"nǐ hǎo"},
+{hanzi:"谢谢", pinyin:"xiè xie"},
+{hanzi:"中国", pinyin:"zhōng guó"},
+{hanzi:"老师", pinyin:"lǎo shī"},
+{hanzi:"学生", pinyin:"xué sheng"},
+{hanzi:"朋友", pinyin:"péng you"},
+{hanzi:"学校", pinyin:"xué xiào"},
+{hanzi:"北京", pinyin:"běi jīng"},
+{hanzi:"上海", pinyin:"shàng hǎi"},
+{hanzi:"再见", pinyin:"zài jiàn"},
+{hanzi:"喜欢", pinyin:"xǐ huān"},
+{hanzi:"工作", pinyin:"gōng zuò"},
+{hanzi:"电脑", pinyin:"diàn nǎo"},
+{hanzi:"手机", pinyin:"shǒu jī"},
+{hanzi:"今天", pinyin:"jīn tiān"},
+{hanzi:"明天", pinyin:"míng tiān"},
+{hanzi:"天气", pinyin:"tiān qì"},
+{hanzi:"吃饭", pinyin:"chī fàn"},
+{hanzi:"喝水", pinyin:"hē shuǐ"},
+{hanzi:"学习", pinyin:"xué xí"}
+];
+
+let currentIndex = 0;
+let score = 0;
+
+const wordDiv = document.getElementById("word");
+const pinyinDiv = document.getElementById("pinyin");
+const resultDiv = document.getElementById("result");
+const points = document.getElementById("points");
+
+function loadWord(){
+    const item = words[currentIndex];
+    wordDiv.textContent = item.hanzi;
+    pinyinDiv.textContent = item.pinyin;
+    resultDiv.textContent = "";
+}
+
+loadWord();
+
+const SpeechRecognition =
+window.SpeechRecognition ||
+window.webkitSpeechRecognition;
+
+if(!SpeechRecognition){
+    alert("Trình duyệt không hỗ trợ nhận diện giọng nói!");
+}
+
+const recognition = new SpeechRecognition();
+
+recognition.lang = "zh-CN";
+recognition.interimResults = false;
+recognition.maxAlternatives = 3;
+
+document.getElementById("startBtn")
+.addEventListener("click", ()=>{
+
+    resultDiv.innerHTML="🎙️ 正在听...";
+    recognition.start();
+});
+
+recognition.onresult = function(event){
+
+    const spoken =
+    event.results[0][0].transcript.trim();
+
+    const target =
+    words[currentIndex].hanzi;
+
+    if(spoken.includes(target)){
+
+        score += 10;
+        points.textContent = score;
+
+        resultDiv.innerHTML =
+        "<span class='correct'>✅ 正确！你说的是：" +
+        spoken + "</span>";
+
+    }else{
+
+        resultDiv.innerHTML =
+        "<span class='wrong'>❌ 不正确</span><br>" +
+        "你说的是：" + spoken +
+        "<br>正确答案：" + target;
+    }
+};
+
+recognition.onerror = function(event){
+    resultDiv.innerHTML =
+    "<span class='wrong'>错误：" +
+    event.error + "</span>";
+};
+
+document.getElementById("nextBtn")
+.addEventListener("click", ()=>{
+
+    currentIndex++;
+
+    if(currentIndex >= words.length){
+
+        alert(
+        "游戏结束！你的总分：" +
+        score
+        );
+
+        currentIndex = 0;
+        score = 0;
+        points.textContent = score;
+    }
+
+    loadWord();
+});
+
+</script>
+
+</body>
+</html>
+```
